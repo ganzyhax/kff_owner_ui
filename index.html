@@ -1,0 +1,1392 @@
+<html lang="ru"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Владельца Арены</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome CDN for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        /* Active nav link style */
+        .nav-link.active {
+            background-color: #1f2937; /* gray-800 */
+            color: #34d399; /* green-400 */
+            font-weight: 600;
+        }
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            padding-top: 20px;
+        }
+        .modal-content {
+            background-color: #ffffff;
+            margin: 5% auto;
+            border-radius: 12px;
+            width: 95%;
+            max-width: 900px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            padding: 2.5rem;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .content-section {
+            display: none;
+        }
+        .accordion-content {
+             transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+        }
+        /* Style for selected booking slots */
+        .slot-selected {
+            background-color: #4f46e5 !important; /* Indigo-600 */
+            color: white !important;
+            border: 2px solid #818cf8; /* Indigo-300 */
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.left-1\/2{left:50%}.top-4{top:1rem}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.mr-3{margin-right:0.75rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mr-1{margin-right:0.25rem}.mr-2{margin-right:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-5{height:1.25rem}.h-64{height:16rem}.h-10{height:2.5rem}.min-h-\[300px\]{min-height:300px}.min-h-screen{min-height:100vh}.w-5{width:1.25rem}.w-64{width:16rem}.w-full{width:100%}.w-10{width:2.5rem}.min-w-full{min-width:100%}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.table-auto{table-layout:auto}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-gray-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(229 231 235 / var(--tw-divide-opacity, 1))}.overflow-auto{overflow:auto}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-gray-700{--tw-border-opacity:1;border-color:rgb(55 65 81 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172 / var(--tw-border-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-green-100{--tw-bg-opacity:1;background-color:rgb(220 252 231 / var(--tw-bg-opacity, 1))}.bg-green-200{--tw-bg-opacity:1;background-color:rgb(187 247 208 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-yellow-50{--tw-bg-opacity:1;background-color:rgb(254 252 232 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.pb-4{padding-bottom:1rem}.pt-6{padding-top:1.5rem}.pb-3{padding-bottom:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-5{line-height:1.25rem}.tracking-wider{letter-spacing:0.05em}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-green-500{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.text-yellow-500{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.text-yellow-700{--tw-text-opacity:1;color:rgb(161 98 7 / var(--tw-text-opacity, 1))}.text-green-700{--tw-text-opacity:1;color:rgb(21 128 61 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-green-900{--tw-text-opacity:1;color:rgb(20 83 45 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-yellow-800{--tw-text-opacity:1;color:rgb(133 77 14 / var(--tw-text-opacity, 1))}.opacity-50{opacity:0.5}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.duration-150{transition-duration:150ms}.file\:mr-4::file-selector-button{margin-right:1rem}.file\:rounded-full::file-selector-button{border-radius:9999px}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-purple-50::file-selector-button{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.file\:px-4::file-selector-button{padding-left:1rem;padding-right:1rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-sm::file-selector-button{font-size:0.875rem;line-height:1.25rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-purple-700::file-selector-button{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.last\:border-b-0:last-child{border-bottom-width:0px}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-300:hover{--tw-bg-opacity:1;background-color:rgb(209 213 219 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-50:hover{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-700:hover{--tw-bg-opacity:1;background-color:rgb(55 65 81 / var(--tw-bg-opacity, 1))}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-green-300:hover{--tw-bg-opacity:1;background-color:rgb(134 239 172 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-yellow-100:hover{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:file\:bg-purple-100::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.focus\:border-blue-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:0.5}@media (min-width: 640px){.sm\:table-cell{display:table-cell}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:mt-0{margin-top:0px}.md\:block{display:block}.md\:inline-block{display:inline-block}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:p-10{padding:2.5rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:table-cell{display:table-cell}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.left-1\/2{left:50%}.top-4{top:1rem}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.mr-1{margin-right:0.25rem}.mr-2{margin-right:0.5rem}.mr-3{margin-right:0.75rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-5{height:1.25rem}.min-h-\[300px\]{min-height:300px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-full{width:100%}.min-w-full{min-width:100%}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.table-auto{table-layout:auto}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-gray-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(229 231 235 / var(--tw-divide-opacity, 1))}.overflow-auto{overflow:auto}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-gray-700{--tw-border-opacity:1;border-color:rgb(55 65 81 / var(--tw-border-opacity, 1))}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-green-100{--tw-bg-opacity:1;background-color:rgb(220 252 231 / var(--tw-bg-opacity, 1))}.bg-green-200{--tw-bg-opacity:1;background-color:rgb(187 247 208 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.bg-yellow-50{--tw-bg-opacity:1;background-color:rgb(254 252 232 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-5{line-height:1.25rem}.tracking-wider{letter-spacing:0.05em}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-green-500{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74 / var(--tw-text-opacity, 1))}.text-green-700{--tw-text-opacity:1;color:rgb(21 128 61 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.text-green-900{--tw-text-opacity:1;color:rgb(20 83 45 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.text-yellow-500{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.text-yellow-700{--tw-text-opacity:1;color:rgb(161 98 7 / var(--tw-text-opacity, 1))}.text-yellow-800{--tw-text-opacity:1;color:rgb(133 77 14 / var(--tw-text-opacity, 1))}.opacity-50{opacity:0.5}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.file\:mr-4::file-selector-button{margin-right:1rem}.file\:rounded-full::file-selector-button{border-radius:9999px}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-purple-50::file-selector-button{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.file\:px-4::file-selector-button{padding-left:1rem;padding-right:1rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-sm::file-selector-button{font-size:0.875rem;line-height:1.25rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-purple-700::file-selector-button{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.last\:border-b-0:last-child{border-bottom-width:0px}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-300:hover{--tw-bg-opacity:1;background-color:rgb(209 213 219 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-50:hover{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-700:hover{--tw-bg-opacity:1;background-color:rgb(55 65 81 / var(--tw-bg-opacity, 1))}.hover\:bg-green-300:hover{--tw-bg-opacity:1;background-color:rgb(134 239 172 / var(--tw-bg-opacity, 1))}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-yellow-100:hover{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:file\:bg-purple-100::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.focus\:border-blue-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:0.5}@media (min-width: 640px){.sm\:table-cell{display:table-cell}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:mt-0{margin-top:0px}.md\:block{display:block}.md\:inline-block{display:inline-block}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:p-10{padding:2.5rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:table-cell{display:table-cell}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.absolute{position:absolute}.left-1\/2{left:50%}.top-4{top:1rem}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.mr-1{margin-right:0.25rem}.mr-2{margin-right:0.5rem}.mr-3{margin-right:0.75rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-5{height:1.25rem}.max-h-96{max-height:24rem}.min-h-\[300px\]{min-height:300px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-full{width:100%}.min-w-full{min-width:100%}.min-w-\[100px\]{min-width:100px}.min-w-\[120px\]{min-width:120px}.min-w-\[150px\]{min-width:150px}.min-w-\[80px\]{min-width:80px}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.table-auto{table-layout:auto}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.gap-2{gap:0.5rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-gray-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(229 231 235 / var(--tw-divide-opacity, 1))}.overflow-auto{overflow:auto}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-b-2{border-bottom-width:2px}.border-dashed{border-style:dashed}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-gray-700{--tw-border-opacity:1;border-color:rgb(55 65 81 / var(--tw-border-opacity, 1))}.border-green-200{--tw-border-opacity:1;border-color:rgb(187 247 208 / var(--tw-border-opacity, 1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-green-100{--tw-bg-opacity:1;background-color:rgb(220 252 231 / var(--tw-bg-opacity, 1))}.bg-green-200{--tw-bg-opacity:1;background-color:rgb(187 247 208 / var(--tw-bg-opacity, 1))}.bg-green-50{--tw-bg-opacity:1;background-color:rgb(240 253 244 / var(--tw-bg-opacity, 1))}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.bg-yellow-50{--tw-bg-opacity:1;background-color:rgb(254 252 232 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-5{line-height:1.25rem}.tracking-wider{letter-spacing:0.05em}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-green-500{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74 / var(--tw-text-opacity, 1))}.text-green-700{--tw-text-opacity:1;color:rgb(21 128 61 / var(--tw-text-opacity, 1))}.text-green-800{--tw-text-opacity:1;color:rgb(22 101 52 / var(--tw-text-opacity, 1))}.text-green-900{--tw-text-opacity:1;color:rgb(20 83 45 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.text-yellow-500{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.text-yellow-700{--tw-text-opacity:1;color:rgb(161 98 7 / var(--tw-text-opacity, 1))}.text-yellow-800{--tw-text-opacity:1;color:rgb(133 77 14 / var(--tw-text-opacity, 1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.opacity-50{opacity:0.5}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}.file\:mr-4::file-selector-button{margin-right:1rem}.file\:rounded-full::file-selector-button{border-radius:9999px}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-purple-50::file-selector-button{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.file\:px-4::file-selector-button{padding-left:1rem;padding-right:1rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-sm::file-selector-button{font-size:0.875rem;line-height:1.25rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-purple-700::file-selector-button{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.last\:border-b-0:last-child{border-bottom-width:0px}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-300:hover{--tw-bg-opacity:1;background-color:rgb(209 213 219 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-50:hover{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-700:hover{--tw-bg-opacity:1;background-color:rgb(55 65 81 / var(--tw-bg-opacity, 1))}.hover\:bg-green-300:hover{--tw-bg-opacity:1;background-color:rgb(134 239 172 / var(--tw-bg-opacity, 1))}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-yellow-100:hover{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:file\:bg-purple-100::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.focus\:border-blue-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.focus\:ring-blue-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:0.5}@media (min-width: 640px){.sm\:block{display:block}.sm\:table-cell{display:table-cell}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:mt-0{margin-top:0px}.md\:block{display:block}.md\:inline-block{display:inline-block}.md\:w-auto{width:auto}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:p-10{padding:2.5rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:table-cell{display:table-cell}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+
+<body class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 text-white p-6 shadow-2xl hidden md:block flex-shrink-0">
+        <div class="flex items-center space-x-4 mb-10">
+            <i class="fas fa-user-shield text-3xl text-yellow-400"></i>
+            <h1 class="text-2xl font-bold">Панель Владельца</h1>
+        </div>
+        <nav id="sidebar-nav">
+            <ul>
+                <li class="mb-2">
+                    <a href="#" data-section="owner-dashboard" class="nav-link block p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                        <i class="fas fa-chart-line mr-3"></i> Обзор
+                    </a>
+                </li>
+                <li class="mb-2">
+                    <a href="#" data-section="owner-arenas" class="nav-link block p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                        <i class="fas fa-futbol mr-3"></i> Мои Арены
+                    </a>
+                </li>
+                <li class="mb-2">
+                    <a href="#" data-section="owner-bookings" class="nav-link block p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                        <i class="fas fa-calendar-check mr-3"></i> Бронирования
+                    </a>
+                </li>
+                 <li class="mb-2">
+                    <a href="#" data-section="owner-finance" class="nav-link block p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 active">
+                        <i class="fas fa-wallet mr-3"></i> Финансы
+                    </a>
+                </li>
+                <li class="mb-2">
+                    <a href="#" data-section="owner-feedback" class="nav-link block p-3 rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                        <i class="fas fa-comments mr-3"></i> Отзывы и Рейтинг
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="mt-12 pt-6 border-t border-gray-700">
+             <a href="#" class="block p-3 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors duration-200">
+                <i class="fas fa-sign-out-alt mr-3"></i> Выйти
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <main id="main-content-wrapper" class="flex-1 p-6 md:p-10 overflow-auto">
+        
+        <!-- ============================================== -->
+        <!-- 1. DASHBOARD: Обзор Владельца -->
+        <!-- ============================================== -->
+        <section id="owner-dashboard" class="content-section" style="display: none;">
+            <header class="mb-8">
+                <!-- Date for context -->
+                <p class="text-sm text-gray-500 mb-1">Четверг, 2 октября</p>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">Обзор за Месяц</h1>
+            </header>
+            
+            <!-- Monthly Stat Cards (User's Original Content) -->
+            <div id="dashboard-stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 transform hover:scale-105 transition-transform duration-300">
+                    <p class="text-sm text-gray-500">Общий доход (Месяц)</p>
+                    <p id="totalRevenue" class="text-3xl font-bold mt-1 text-green-600">3&nbsp;200&nbsp;000 ₸</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 transform hover:scale-105 transition-transform duration-300">
+                    <p class="text-sm text-gray-500">Бронирований</p>
+                    <p id="totalBookings" class="text-3xl font-bold mt-1 text-blue-600">145</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 transform hover:scale-105 transition-transform duration-300">
+                    <p class="text-sm text-gray-500">Средний Рейтинг</p>
+                    <p id="avgRatingStat" class="text-3xl font-bold mt-1 text-yellow-500">4.7 <i class="fas fa-star text-lg"></i></p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 transform hover:scale-105 transition-transform duration-300">
+                    <p class="text-sm text-gray-500">Статус комиссий</p>
+                    <p id="subscriptionStatus" class="text-3xl font-bold mt-1 text-green-600">Оплачена</p>
+                </div>
+            </div>
+            
+             <!-- NEW SECTION: Today's Bookings and Availability -->
+            <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-200">
+                <h2 class="text-3xl font-extrabold text-gray-800 mb-6 border-b pb-3">Сегодняшняя Смена: Обзор и Доступность</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- 1. Booking List / Table (Takes 2/3 of the width on large screens) -->
+                    <div class="lg:col-span-2">
+                        <h3 class="text-xl font-semibold text-gray-700 mb-4">Актуальные Бронирования</h3>
+                        <p class="text-gray-500 mb-4 text-sm">Детальная информация о клиентах, времени и статусе оплаты.</p>
+
+                        <!-- Responsive Table Container -->
+                        <div class="overflow-x-auto shadow-md rounded-xl">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Время</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Объект</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Клиент</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Оплата</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Контакт</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <!-- Booking Row 1 (Paid) -->
+                                    <tr class="hover:bg-indigo-50 transition duration-150">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">09:00 - 11:00</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">Студия А</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">Айдос Ибраев</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                Оплачено (Полная)
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-blue-500">+7 701 XXX XX 10</td>
+                                    </tr>
+                                    <!-- Booking Row 2 (Prepayment) -->
+                                    <tr class="bg-yellow-50 hover:bg-yellow-100 transition duration-150">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">12:30 - 14:00</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">Зал №3</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">Жанар Алиева</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                Предоплата (15&nbsp;000 ₸)
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-blue-500">+7 705 XXX XX 25</td>
+                                    </tr>
+                                    <!-- Booking Row 3 (Unpaid) -->
+                                    <tr class="hover:bg-indigo-50 transition duration-150">
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">15:00 - 17:00</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">Лофт 1</td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">Тимур Нуртас</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                                Не оплачено
+                                            </span>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-blue-500">+7 777 XXX XX 33</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 2. Availability List (Takes 1/3 of the width on large screens) -->
+                    <div class="lg:col-span-1 bg-green-50 p-6 rounded-2xl border border-green-300 shadow-inner">
+                        <h3 class="text-xl font-extrabold text-green-800 mb-4 flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i> Свободные Окна
+                        </h3>
+                        <p class="text-sm text-green-700 mb-4">Интервалы, доступные для бронирования сегодня.</p>
+
+                        <ul class="space-y-3">
+                            <li class="p-3 bg-white rounded-lg border border-green-200">
+                                <span class="font-bold text-lg text-green-900">07:00 - 09:00</span>
+                                <p class="text-sm text-gray-600">Все объекты доступны</p>
+                            </li>
+                            <li class="p-3 bg-white rounded-lg border border-green-200">
+                                <span class="font-bold text-lg text-green-900">11:00 - 12:30</span>
+                                <p class="text-sm text-gray-600">Студия А, Зал №3</p>
+                            </li>
+                            <li class="p-3 bg-white rounded-lg border border-green-200">
+                                <span class="font-bold text-lg text-green-900">14:00 - 15:00</span>
+                                <p class="text-sm text-gray-600">Все объекты доступны</p>
+                            </li>
+                            <li class="p-3 bg-white rounded-lg border border-green-200">
+                                <span class="font-bold text-lg text-green-900">17:00 - 18:30</span>
+                                <p class="text-sm text-gray-600">Лофт 1, Студия Б</p>
+                            </li>
+                            <li class="p-3 bg-white rounded-lg border border-green-200">
+                                <span class="font-bold text-lg text-green-900">С 20:00</span>
+                                <p class="text-sm text-gray-600">День завершен, все объекты свободны.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- END NEW SECTION -->
+
+        </section>
+        
+
+        <!-- ============================================== -->
+        <!-- 2. ARENA MANAGEMENT: Мои Арены -->
+        <!-- ============================================== -->
+        <section id="owner-arenas" class="content-section" style="display: none;">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">Мои Арены</h1>
+                <button id="addArenaBtn" class="bg-green-500 text-white p-3 rounded-full shadow-lg hover:bg-green-600 transition-colors duration-200 flex items-center justify-center space-x-2 mt-4 md:mt-0">
+                    <i class="fas fa-plus"></i><span class="hidden md:inline-block ml-2">Добавить новую арену</span>
+                </button>
+            </header>
+
+            <!-- Arenas Table Section -->
+            <section class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Список ваших объектов</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left table-auto">
+                        <thead>
+                            <tr class="text-gray-500 text-sm font-semibold uppercase">
+                                <th class="py-3 px-4">Название</th>
+                                <th class="py-3 px-4 hidden sm:table-cell">Адрес</th>
+                                <th class="py-3 px-4 hidden lg:table-cell">Следующее бронирование</th>
+                                <th class="py-3 px-4 hidden sm:table-cell">Статус</th>
+                                <th class="py-3 px-4">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="owner-arenas-table-body" class="text-gray-700"><tr class="border-b last:border-b-0 hover:bg-gray-50">
+                        <td class="py-4 px-4 font-medium">City Arena</td>
+                        <td class="py-4 px-4 hidden sm:table-cell text-gray-500">ул. Пушкина, 10, Алматы</td>
+                        <td class="py-4 px-4 hidden lg:table-cell text-blue-600 font-semibold">Сегодня, 20:00</td>
+                        <td class="py-4 px-4 hidden sm:table-cell"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">Активна</span></td>
+                        <td class="py-4 px-4">
+                            <button data-id="101" class="edit-btn bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-md hover:bg-blue-600 transition-colors duration-200">
+                                <i class="fas fa-edit mr-1"></i> Редактировать
+                            </button>
+                        </td>
+                    </tr><tr class="border-b last:border-b-0 hover:bg-gray-50">
+                        <td class="py-4 px-4 font-medium">Mini Field</td>
+                        <td class="py-4 px-4 hidden sm:table-cell text-gray-500">пр. Абая, 5, Астана</td>
+                        <td class="py-4 px-4 hidden lg:table-cell text-blue-600 font-semibold">Завтра, 19:00</td>
+                        <td class="py-4 px-4 hidden sm:table-cell"><span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">Активна</span></td>
+                        <td class="py-4 px-4">
+                            <button data-id="102" class="edit-btn bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-md hover:bg-blue-600 transition-colors duration-200">
+                                <i class="fas fa-edit mr-1"></i> Редактировать
+                            </button>
+                        </td>
+                    </tr><tr class="border-b last:border-b-0 hover:bg-gray-50">
+                        <td class="py-4 px-4 font-medium">Green Patch</td>
+                        <td class="py-4 px-4 hidden sm:table-cell text-gray-500">ул. Новая, 22, Караганда</td>
+                        <td class="py-4 px-4 hidden lg:table-cell text-blue-600 font-semibold">Нет бронирований</td>
+                        <td class="py-4 px-4 hidden sm:table-cell"><span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">Модерация</span></td>
+                        <td class="py-4 px-4">
+                            <button data-id="103" class="edit-btn bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-md hover:bg-blue-600 transition-colors duration-200">
+                                <i class="fas fa-edit mr-1"></i> Редактировать
+                            </button>
+                        </td>
+                    </tr></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+        
+        <!-- ============================================== -->
+        <!-- 5. BOOKINGS: Бронирования (Календарь) - NEW SECTION -->
+        <!-- ============================================== -->
+        <section id="owner-bookings" class="content-section" style="display: none;">
+            <header class="mb-8">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">Управление Бронированиями (Календарь)</h1>
+                <p class="text-gray-500 mt-2">Выберите **минимум 2 часа** подряд для оффлайн бронирования. Кликните на свободный слот, чтобы начать выбор.</p>
+            </header>
+
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Arena Selector and Date Picker -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Arena Selector -->
+                    <div>
+                        <label for="booking-arena-select" class="block text-sm font-medium text-gray-700 mb-2">Выберите Арену</label>
+                        <select id="booking-arena-select" class="w-full p-3 border border-gray-300 rounded-lg bg-white shadow-sm focus:ring-blue-500 focus:border-blue-500"><option value="101">City Arena</option><option value="102">Mini Field</option><option value="103">Green Patch</option></select>
+                    </div>
+
+                    <!-- Simple Date Picker -->
+                    <div class="bg-gray-50 p-4 rounded-xl">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Выбор Даты</h3>
+                        <div id="calendar-date-display" class="text-xl font-bold text-center mb-4 text-blue-600">октябрь 2025 г.</div>
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1">
+                    <div class="text-center text-xs font-semibold text-gray-500">Пн</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Вт</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Ср</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Чт</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Пт</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Сб</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Вс</div>
+                <div></div><div></div><button data-date="2025-09-30" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 text-gray-400" disabled="">1</button><button data-date="2025-10-01" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-blue-600 text-white shadow-md">2</button><button data-date="2025-10-02" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">3</button><button data-date="2025-10-03" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">4</button><button data-date="2025-10-04" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">5</button><button data-date="2025-10-05" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">6</button><button data-date="2025-10-06" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">7</button><button data-date="2025-10-07" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">8</button><button data-date="2025-10-08" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">9</button><button data-date="2025-10-09" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">10</button><button data-date="2025-10-10" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">11</button><button data-date="2025-10-11" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">12</button><button data-date="2025-10-12" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">13</button><button data-date="2025-10-13" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">14</button><button data-date="2025-10-14" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">15</button><button data-date="2025-10-15" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">16</button><button data-date="2025-10-16" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">17</button><button data-date="2025-10-17" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">18</button><button data-date="2025-10-18" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">19</button><button data-date="2025-10-19" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">20</button><button data-date="2025-10-20" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">21</button><button data-date="2025-10-21" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">22</button><button data-date="2025-10-22" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">23</button><button data-date="2025-10-23" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">24</button><button data-date="2025-10-24" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">25</button><button data-date="2025-10-25" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">26</button><button data-date="2025-10-26" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">27</button><button data-date="2025-10-27" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">28</button><button data-date="2025-10-28" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">29</button><button data-date="2025-10-29" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">30</button><button data-date="2025-10-30" class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 hover:bg-gray-100">31</button></div>
+                        <div class="flex justify-between mt-4">
+                            <button id="prevMonthBtn" class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm hover:bg-gray-300"><i class="fas fa-chevron-left"></i></button>
+                            <button id="nextMonthBtn" class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm hover:bg-gray-300"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Time Slots & Booking Form -->
+                <div class="lg:col-span-2 space-y-6">
+                     <h3 class="text-xl font-bold text-gray-800">Слоты для бронирования</h3>
+                    <div id="slots-header" class="text-md font-semibold text-gray-600">Слоты для City Arena на четверг, 2 октября 2025 г.</div>
+                    
+                    <div id="time-slots-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3 border p-4 rounded-xl bg-gray-50 min-h-[300px]"><div data-time="00:00" data-hour="0" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-gray-200 text-gray-500 cursor-not-allowed" data-available="false">00:00 (Прош.)</div><div data-time="01:00" data-hour="1" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-gray-200 text-gray-500 cursor-not-allowed" data-available="false">01:00 (Прош.)</div><div data-time="02:00" data-hour="2" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-gray-200 text-gray-500 cursor-not-allowed" data-available="false">02:00 (Прош.)</div><div data-time="03:00" data-hour="3" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer slot-selected" data-available="true">03:00</div><div data-time="04:00" data-hour="4" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">04:00</div><div data-time="05:00" data-hour="5" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">05:00</div><div data-time="06:00" data-hour="6" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">06:00</div><div data-time="07:00" data-hour="7" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">07:00</div><div data-time="08:00" data-hour="8" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">08:00</div><div data-time="09:00" data-hour="9" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">09:00</div><div data-time="10:00" data-hour="10" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">10:00</div><div data-time="11:00" data-hour="11" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">11:00</div><div data-time="12:00" data-hour="12" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">12:00</div><div data-time="13:00" data-hour="13" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">13:00</div><div data-time="14:00" data-hour="14" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">14:00</div><div data-time="15:00" data-hour="15" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">15:00</div><div data-time="16:00" data-hour="16" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">16:00</div><div data-time="17:00" data-hour="17" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">17:00</div><div data-time="18:00" data-hour="18" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">18:00</div><div data-time="19:00" data-hour="19" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">19:00</div><div data-time="20:00" data-hour="20" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">20:00</div><div data-time="21:00" data-hour="21" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">21:00</div><div data-time="22:00" data-hour="22" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">22:00</div><div data-time="23:00" data-hour="23" class="p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200 bg-green-200 text-green-800 hover:bg-green-300 cursor-pointer" data-available="true">23:00</div></div>
+
+                    <!-- Offline Booking Form -->
+                    <div id="offline-booking-form" class="p-6 border-2 border-dashed border-indigo-300 rounded-xl bg-indigo-50 space-y-4 opacity-50">
+                        <h3 class="text-xl font-bold text-indigo-700">Оффлайн Бронирование</h3>
+                        <p id="booking-details" class="text-md text-gray-700 font-medium">Вы бронируете оффлайн: <strong>City Arena</strong>,<br> 
+                                                четверг, 2 октября 2025 г. c <strong>03:00</strong> до <strong>04:00</strong> (1 ч.).<p class="text-red-500 font-bold mt-2">Нужно выбрать минимум 2 часа!</p></p>
+                        
+                        <div>
+                            <label for="client-name" class="block text-sm font-medium text-gray-700 mb-1">Имя Клиента (Необязательно)</label>
+                            <input type="text" id="client-name" class="w-full p-2 border border-indigo-300 rounded-lg" placeholder="Иван И.">
+                        </div>
+                        
+                        <button id="confirm-offline-booking-btn" class="w-full bg-indigo-600 text-white p-3 rounded-full font-semibold hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200" disabled="">
+                            Забронировать Оффлайн
+                        </button>
+                    </div>
+
+                    <div id="booking-message" class="hidden p-3 rounded-lg text-center font-medium"></div>
+
+                </div>
+            </div>
+        </section>
+        
+        <!-- ============================================== -->
+        <!-- 3. FINANCE: Финансы -->
+        <!-- ============================================== -->
+        <section id="owner-finance" class="content-section" style="display: block;">
+        <header class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">Финансы (Сентябрь 2025)</h1>
+            <!-- Кнопка Экспорт -->
+            <button id="export-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-xl shadow-lg transition duration-150 ease-in-out flex items-center w-full sm:w-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L10 11.586l1.293-1.293a1 1 0 111.414 1.414l-2 2a1 1 0 01-1.414 0l-2-2a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v10a1 1 0 11-2 0V3a1 1 0 011-1z" clip-rule="evenodd"></path>
+                </svg>
+                Экспорт по фильтру (.csv)
+            </button>
+        </header>
+
+        <!-- Контейнеры с данными за месяц -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-5 rounded-xl shadow-lg border border-gray-200">
+                <p class="text-sm text-gray-500">Ваш доход (За месяц)</p>
+                <p class="text-3xl font-bold mt-1 text-green-600" id="total-revenue">3,200,000 ₸</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-lg border border-gray-200">
+                <p class="text-sm text-gray-500">Комиссия маркетплейса (За месяц)</p>
+                <p class="text-3xl font-bold mt-1 text-red-500" id="total-commission">320,000 ₸</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl shadow-lg border border-gray-200">
+                <p class="text-sm text-gray-500">Ожидаемая выплата (За месяц)</p>
+                <p class="text-3xl font-bold mt-1 text-purple-600" id="total-payout">2,880,000 ₸</p>
+            </div>
+        </div>
+
+        <section class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Детализация транзакций</h2>
+
+            <!-- Фильтр по дате -->
+            <div class="mb-4 flex flex-col md:flex-row items-start md:items-center gap-4">
+                <label for="start-date-filter" class="text-gray-700 font-medium whitespace-nowrap">Период:</label>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <input type="date" id="start-date-filter" value="2025-09-01" class="border border-gray-300 p-2 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto">
+                    <span class="text-gray-500 hidden sm:block">-</span>
+                    <input type="date" id="end-date-filter" value="2025-09-30" class="border border-gray-300 p-2 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-full sm:w-auto">
+                    <button id="apply-filter-button" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-3 rounded-lg transition duration-150 ease-in-out w-full sm:w-auto">
+                        Применить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Таблица с детализацией -->
+            <div class="overflow-x-auto max-h-96">
+                <table class="w-full text-left table-auto">
+                    <thead class="sticky-header">
+                        <tr class="text-gray-500 text-sm font-semibold uppercase border-b-2 border-gray-200">
+                            <th class="py-3 px-4 min-w-[100px]">Дата</th>
+                            <th class="py-3 px-4 min-w-[120px]">Арена</th>
+                            <th class="py-3 px-4 min-w-[150px]">Имя клиента</th>
+                            <th class="py-3 px-4 min-w-[120px]">Телефон</th>
+                            <th class="py-3 px-4 min-w-[80px]">Начало</th>
+                            <th class="py-3 px-4 min-w-[80px]">Конец</th>
+                            <th class="py-3 px-4 min-w-[120px]">Сумма</th>
+                            <th class="py-3 px-4 min-w-[150px]">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body" class="text-gray-700">
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4">25.09.2025</td>
+                    <td class="py-3 px-4">City Arena</td>
+                    <td class="py-3 px-4 font-medium">Иванов А.</td>
+                    <td class="py-3 px-4">+77011234567</td>
+                    <td class="py-3 px-4">18:00</td>
+                    <td class="py-3 px-4">20:00</td>
+                    <td class="py-3 px-4 text-green-600">
+                        +10&nbsp;000 ₸
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                            Завершено
+                        </span>
+                    </td>
+                </tr>
+            
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4">24.09.2025</td>
+                    <td class="py-3 px-4">Mini Field</td>
+                    <td class="py-3 px-4 font-medium">Петров С.</td>
+                    <td class="py-3 px-4">+77029876543</td>
+                    <td class="py-3 px-4">10:00</td>
+                    <td class="py-3 px-4">11:00</td>
+                    <td class="py-3 px-4 text-green-600">
+                        +8&nbsp;000 ₸
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                            Полная оплата
+                        </span>
+                    </td>
+                </tr>
+            
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4">23.09.2025</td>
+                    <td class="py-3 px-4">City Arena</td>
+                    <td class="py-3 px-4 font-medium">Новиков П.</td>
+                    <td class="py-3 px-4">+77015551122</td>
+                    <td class="py-3 px-4">16:00</td>
+                    <td class="py-3 px-4">18:00</td>
+                    <td class="py-3 px-4 text-green-600">
+                        +7&nbsp;000 ₸
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold">
+                            Доплата (Завершено)
+                        </span>
+                    </td>
+                </tr>
+            
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4">22.09.2025</td>
+                    <td class="py-3 px-4">City Arena</td>
+                    <td class="py-3 px-4 font-medium">Новиков П.</td>
+                    <td class="py-3 px-4">+77015551122</td>
+                    <td class="py-3 px-4">16:00</td>
+                    <td class="py-3 px-4">18:00</td>
+                    <td class="py-3 px-4 text-green-600">
+                        +3&nbsp;000 ₸
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">
+                            Предоплата
+                        </span>
+                    </td>
+                </tr>
+            
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4">20.09.2025</td>
+                    <td class="py-3 px-4">City Arena</td>
+                    <td class="py-3 px-4 font-medium">Сидоров И.</td>
+                    <td class="py-3 px-4">+77054445566</td>
+                    <td class="py-3 px-4">15:00</td>
+                    <td class="py-3 px-4">17:00</td>
+                    <td class="py-3 px-4 text-purple-600">
+                        -300&nbsp;000 ₸
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold">
+                            Выплата
+                        </span>
+                    </td>
+                </tr>
+            
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4">15.09.2025</td>
+                    <td class="py-3 px-4">Mini Field</td>
+                    <td class="py-3 px-4 font-medium">Козлов Д.</td>
+                    <td class="py-3 px-4">+77073339900</td>
+                    <td class="py-3 px-4">12:00</td>
+                    <td class="py-3 px-4">13:00</td>
+                    <td class="py-3 px-4 text-green-600">
+                        +8&nbsp;000 ₸
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                            Полная оплата
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+                </table>
+            </div>
+            <!-- Сообщение о загрузке/ошибке -->
+            <div id="loading-message" class="text-center py-8 text-gray-500 hidden">Загрузка транзакций...</div>
+            <div id="no-data-message" class="text-center py-8 text-gray-500 hidden">Транзакции за выбранный период не найдены.</div>
+        </section>
+    </section>
+    
+
+        <!-- ============================================== -->
+        <!-- 4. FEEDBACK: Отзывы, Рейтинг и Жалобы -->
+        <!-- ============================================== -->
+        <section id="owner-feedback" class="content-section" style="display: none;">
+            <header class="mb-8">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">Отзывы и Рейтинг</h1>
+            </header>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 lg:col-span-1">
+                    <p class="text-sm text-gray-500">Общий Рейтинг</p>
+                    <div class="flex items-center space-x-2 mt-2">
+                        <p class="text-5xl font-extrabold text-yellow-500">4.7</p>
+                        <i class="fas fa-star text-4xl text-yellow-400"></i>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">На основе 145 отзывов.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 lg:col-span-2">
+                    <h3 class="text-xl font-semibold text-gray-700 mb-4">Статистика по жалобам (Месяц)</h3>
+                    <div class="flex justify-between space-x-4 text-center">
+                        <div>
+                            <p class="text-4xl font-bold text-red-500">3</p>
+                            <p class="text-sm text-gray-500">Новых жалоб</p>
+                        </div>
+                        <div>
+                            <p class="text-4xl font-bold text-green-500">12</p>
+                            <p class="text-sm text-gray-500">Решенных</p>
+                        </div>
+                        <div>
+                            <p class="text-4xl font-bold text-yellow-500">1</p>
+                            <p class="text-sm text-gray-500">На модерации</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Последние Комментарии</h2>
+                <div id="comments-list" class="space-y-4">
+                    <!-- Comment items -->
+                    <div class="p-4 border-b border-gray-200 last:border-b-0">
+                        <div class="flex justify-between items-center">
+                            <p class="font-semibold text-gray-700">Иван К. <span class="text-xs text-yellow-500 ml-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span></p>
+                            <p class="text-xs text-gray-400">Арена "City Arena", 2 часа назад</p>
+                        </div>
+                        <p class="text-gray-600 mt-1">Отличное поле, но в раздевалке было немного грязно. Пожалуйста, обратите внимание на уборку.</p>
+                    </div>
+                     <div class="p-4 border-b border-gray-200 last:border-b-0">
+                        <div class="flex justify-between items-center">
+                            <p class="font-semibold text-gray-700">Аноним <span class="text-xs text-red-500 ml-2"><i class="fas fa-star"></i></span></p>
+                            <p class="text-xs text-gray-400">Арена "Mini Field", 1 день назад</p>
+                        </div>
+                        <p class="text-red-500 font-medium mt-1">Жалоба: Бронь отменили за 10 минут до начала без предупреждения!</p>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+    </main>
+
+    <!-- Modal for editing an arena (Reusing structure from previous file) -->
+    <div id="arenaModal" class="modal-overlay">
+        <div class="modal-content">
+            <div id="successMessage" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-full shadow-lg transition-all duration-300">Арена успешно обновлена!</div>
+            <header class="flex justify-between items-center mb-6 border-b pb-4">
+                <h2 id="modalTitle" class="text-2xl font-bold text-gray-800">Редактировать арену</h2>
+                <button class="text-gray-500 hover:text-gray-800 transition-colors duration-200" id="closeModalBtn">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </header>
+
+            <form id="arenaForm" class="space-y-6">
+                <!-- Photo Upload Section (Simplified) -->
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Фотогалерея арены</h3>
+                    <p class="text-sm text-gray-500 mb-3">Загрузите или обновите фотографии вашей арены.</p>
+                    <input type="file" accept="image/*" multiple="" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+                </div>
+
+                <!-- Basic Info Section -->
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Основная информация</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Название</label>
+                            <input type="text" id="name" name="name" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Адрес (Текстовое описание)</label>
+                            <input type="text" id="address" name="address" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label for="playersCount" class="block text-sm font-medium text-gray-700 mb-1">Количество игроков</label>
+                            <input type="number" id="playersCount" name="playersCount" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label for="typeGrass" class="block text-sm font-medium text-gray-700 mb-1">Тип покрытия</label>
+                            <select id="typeGrass" name="typeGrass" class="w-full p-3 border border-gray-300 rounded-lg bg-white">
+                                <option value="поли">Поли</option>
+                                <option value="натуральный">Натуральный</option>
+                                <option value="бетон">Бетон</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Подробное описание</label>
+                            <textarea id="description" name="description" rows="3" class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities Section -->
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Удобства</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center"><input type="checkbox" id="hasShower" class="h-5 w-5 rounded text-blue-600 border-gray-300"><label for="hasShower" class="ml-2 text-sm text-gray-700">Душ</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="hasLockerRoom" class="h-5 w-5 rounded text-blue-600 border-gray-300"><label for="hasLockerRoom" class="ml-2 text-sm text-gray-700">Раздевалка</label></div>
+                        <div class="flex items-center"><input type="checkbox" id="hasStands" class="h-5 w-5 rounded text-blue-600 border-gray-300"><label for="hasStands" class="ml-2 text-sm text-gray-700">Трибуны</label></div>
+                    </div>
+                </div>
+                
+                <!-- Dynamic 7-day 24-hour prices section -->
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Почасовые цены по дням недели</h3>
+                    <div id="prices-accordion" class="space-y-2">
+                        <!-- Accordion for prices will be built here, initial state is CLOSED -->
+                    </div>
+                    <p class="text-sm text-gray-500 mt-4">*Кликните на день, чтобы задать цены.</p>
+                </div>
+                
+                <div class="flex justify-end space-x-4">
+                    <button type="button" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-gray-300" id="cancelBtn">Отмена</button>
+                    <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-700">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Mock Data Setup ---
+            const ownerId = 42; // Simulated Owner ID
+            const days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+            const defaultPrices = {
+                "Понедельник": { "10:00": 5000, "18:00": 8000 },
+                "Вторник": { "10:00": 5000, "19:00": 9000 },
+                "Среда": {}, "Четверг": { "20:00": 9000 },
+                "Пятница": { "18:00": 10000, "20:00": 12000 },
+                "Суббота": { "12:00": 12000, "15:00": 15000 },
+                "Воскресенье": { "14:00": 12000 },
+            };
+
+            const mockOwnerArenas = [{
+                id: 101, name: "City Arena", address: "ул. Пушкина, 10, Алматы", rating: 4.8, status: 'активна',
+                nextBooking: 'Сегодня, 20:00', typeGrass: "натуральный", playersCount: 10,
+                description: "Большое поле с натуральным газоном.",
+                душ: true, раздевалка: true, трибуны: { есть: true, количество_мест: 200 }, structuredPrices: defaultPrices,
+            }, {
+                id: 102, name: "Mini Field", address: "пр. Абая, 5, Астана", rating: 4.0, status: 'активна',
+                nextBooking: 'Завтра, 19:00', typeGrass: "поли", playersCount: 8,
+                description: "Несколько маленьких полей.",
+                душ: false, раздевалка: true, трибуны: { есть: false, количество_мест: 0 }, structuredPrices: defaultPrices,
+            }, {
+                id: 103, name: "Green Patch", address: "ул. Новая, 22, Караганда", rating: 0, status: 'на модерации',
+                nextBooking: 'Нет бронирований', typeGrass: "поли", playersCount: 12,
+                description: "Новое поле, ждет подтверждения.",
+                душ: true, раздевалка: false, трибуны: { есть: false, количество_мест: 0 }, structuredPrices: defaultPrices,
+            }];
+            
+            // New Mock Bookings (Date format YYYY-MM-DD, Time format HH:00)
+            const mockBookings = [
+                { arenaId: 101, date: '2025-09-26', time: '18:00', type: 'online', client: 'Елена П.' },
+                { arenaId: 101, date: '2025-09-26', time: '19:00', type: 'online', client: 'Сергей Р.' },
+                { arenaId: 102, date: '2025-09-27', time: '10:00', type: 'offline', client: 'Тренировка' }, // Offline booking example
+                { arenaId: 102, date: '2025-09-27', time: '11:00', type: 'offline', client: 'Тренировка' }, // Second hour of offline booking
+                { arenaId: 101, date: '2025-09-28', time: '12:00', type: 'online', client: 'Геннадий Ф.' },
+            ];
+
+            // Stats based on mock data
+            const totalRevenue = 3200000;
+            const totalBookings = 145;
+            const avgRating = 4.7;
+            const subscriptionPaid = true;
+
+            
+            // --- DOM Elements ---
+            const sidebarNav = document.getElementById('sidebar-nav');
+            const ownerArenasTableBody = document.getElementById('owner-arenas-table-body');
+            const arenaModal = document.getElementById('arenaModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const arenaForm = document.getElementById('arenaForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const pricesAccordion = document.getElementById('prices-accordion');
+            const successMessage = document.getElementById('successMessage');
+
+            // --- Calendar and Booking Elements ---
+            const bookingArenaSelect = document.getElementById('booking-arena-select');
+            const calendarDateDisplay = document.getElementById('calendar-date-display');
+            const calendarDaysGrid = document.getElementById('calendar-days-grid');
+            const prevMonthBtn = document.getElementById('prevMonthBtn');
+            const nextMonthBtn = document.getElementById('nextMonthBtn');
+            const timeSlotsGrid = document.getElementById('time-slots-grid');
+            const slotsHeader = document.getElementById('slots-header');
+            const offlineBookingForm = document.getElementById('offline-booking-form');
+            const confirmOfflineBookingBtn = document.getElementById('confirm-offline-booking-btn');
+            const clientNameInput = document.getElementById('client-name');
+            const bookingDetails = document.getElementById('booking-details');
+            const bookingMessage = document.getElementById('booking-message');
+
+            let currentCalendarDate = new Date();
+            let selectedDate = new Date(); // Tracks the date selected on the calendar
+            let selectedSlots = []; // Stores the time strings of selected consecutive hours (e.g., ['10:00', '11:00'])
+            
+            // --- Helper Functions for Date/Time Formatting and manipulation ---
+            const formatDateForBooking = (date) => {
+                return date.toISOString().split('T')[0]; // YYYY-MM-DD
+            };
+            const formatDisplayDate = (date) => {
+                return date.toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            };
+            const formatMonthYear = (date) => {
+                return date.toLocaleDateString('ru-RU', { year: 'numeric', month: 'long' });
+            };
+            // Utility to convert 'HH:00' to hour integer
+            const timeToHour = (time) => parseInt(time.split(':')[0]);
+            // Utility to convert hour integer to 'HH:00'
+            const hourToTime = (hour) => String(hour).padStart(2, '0') + ':00';
+
+
+            // --- Initial Stats Rendering ---
+            const renderOwnerDashboardStats = () => {
+                document.getElementById('totalRevenue').textContent = `${totalRevenue.toLocaleString()} ₸`;
+                document.getElementById('totalBookings').textContent = totalBookings;
+                document.getElementById('avgRatingStat').innerHTML = `${avgRating} <i class="fas fa-star text-lg"></i>`;
+                
+                const statusElement = document.getElementById('subscriptionStatus');
+                if (subscriptionPaid) {
+                    statusElement.textContent = 'Оплачена';
+                    statusElement.classList.remove('text-red-500');
+                    statusElement.classList.add('text-green-600');
+                } else {
+                    statusElement.textContent = 'Не оплачена';
+                    statusElement.classList.remove('text-green-600');
+                    statusElement.classList.add('text-red-500');
+                }
+            };
+            
+            // --- Navigation Logic ---
+            const showSection = (sectionId) => {
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                document.getElementById(sectionId).style.display = 'block';
+
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.section === sectionId) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+            
+            sidebarNav.addEventListener('click', (e) => {
+                const link = e.target.closest('.nav-link');
+                if (link && link.dataset.section) {
+                    e.preventDefault();
+                    showSection(link.dataset.section);
+                    if (link.dataset.section === 'owner-arenas') {
+                        renderArenasTable(mockOwnerArenas);
+                    }
+                    if (link.dataset.section === 'owner-bookings') {
+                        initBookingsPanel();
+                    }
+                }
+            });
+
+            // --- Arena Table Rendering ---
+            const renderArenasTable = (data) => {
+                ownerArenasTableBody.innerHTML = '';
+                data.forEach(arena => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-b last:border-b-0 hover:bg-gray-50';
+                    let statusBadge;
+                    switch (arena.status) {
+                        case 'активна':
+                            statusBadge = `<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">Активна</span>`;
+                            break;
+                        case 'на модерации':
+                            statusBadge = `<span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">Модерация</span>`;
+                            break;
+                        default:
+                            statusBadge = `<span class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-semibold">Неизвестно</span>`;
+                    }
+                    
+                    row.innerHTML = `
+                        <td class="py-4 px-4 font-medium">${arena.name}</td>
+                        <td class="py-4 px-4 hidden sm:table-cell text-gray-500">${arena.address}</td>
+                        <td class="py-4 px-4 hidden lg:table-cell text-blue-600 font-semibold">${arena.nextBooking}</td>
+                        <td class="py-4 px-4 hidden sm:table-cell">${statusBadge}</td>
+                        <td class="py-4 px-4">
+                            <button data-id="${arena.id}" class="edit-btn bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-md hover:bg-blue-600 transition-colors duration-200">
+                                <i class="fas fa-edit mr-1"></i> Редактировать
+                            </button>
+                        </td>
+                    `;
+                    ownerArenasTableBody.appendChild(row);
+                });
+            };
+
+            // --- Price Accordion Logic (Initial state CLOSED) ---
+            const generateHourlySlots = (day, currentPrices = {}) => {
+                let html = '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 p-4">';
+                for (let h = 0; h < 24; h++) {
+                    const time = hourToTime(h);
+                    const price = currentPrices[time] || '';
+                    html += `
+                        <div>
+                            <label for="price-${day}-${time}" class="block text-xs font-medium text-gray-500">${time}</label>
+                            <input 
+                                type="number" 
+                                id="price-${day}-${time}" 
+                                name="price[${day}][${time}]" 
+                                value="${price}" 
+                                placeholder="Цена ₸"
+                                class="w-full p-2 border border-gray-300 rounded-lg text-sm"
+                            >
+                        </div>
+                    `;
+                }
+                html += '</div>';
+                return html;
+            };
+
+            const buildPriceAccordion = (arenaPrices = null) => {
+                pricesAccordion.innerHTML = '';
+                days.forEach(day => {
+                    const priceData = arenaPrices ? arenaPrices[day] : {};
+                    
+                    const accordionItem = document.createElement('div');
+                    accordionItem.className = 'border border-gray-300 rounded-xl overflow-hidden';
+                    
+                    const header = document.createElement('button');
+                    header.setAttribute('type', 'button'); 
+                    header.className = 'flex justify-between items-center w-full p-4 text-left font-semibold text-gray-700 bg-white hover:bg-gray-100 transition-colors duration-200 focus:outline-none accordion-header';
+                    header.setAttribute('data-day', day);
+                    header.innerHTML = `
+                        <span>${day}</span>
+                        <i class="fas fa-chevron-down text-sm transition-transform duration-300"></i>
+                    `;
+
+                    const content = document.createElement('div');
+                    content.className = 'accordion-content bg-gray-50';
+                    content.setAttribute('data-day-content', day);
+                    content.innerHTML = generateHourlySlots(day, priceData);
+                    
+                    // Set initial state to CLOSED
+                    content.style.maxHeight = '0';
+                    content.style.padding = '0 1rem';
+                    content.style.overflow = 'hidden';
+                    
+                    accordionItem.appendChild(header);
+                    accordionItem.appendChild(content);
+                    pricesAccordion.appendChild(accordionItem);
+
+                    header.addEventListener('click', (e) => {
+                        const target = e.currentTarget;
+                        const content = target.nextElementSibling;
+                        const icon = target.querySelector('i');
+                        
+                        const isActive = content.classList.contains('active');
+                        
+                        if (isActive) {
+                            content.classList.remove('active');
+                            icon.classList.remove('rotate-180');
+                            content.style.maxHeight = '0';
+                            content.style.padding = '0 1rem';
+                        } else {
+                             // Close all others first
+                            document.querySelectorAll('.accordion-content.active').forEach(c => {
+                                c.classList.remove('active');
+                                c.previousElementSibling.querySelector('i').classList.remove('rotate-180');
+                                c.style.maxHeight = '0';
+                                c.style.padding = '0 1rem';
+                            });
+
+                            // Open current
+                            content.classList.add('active');
+                            icon.classList.add('rotate-180');
+                            content.style.maxHeight = content.scrollHeight + 50 + 'px'; 
+                            content.style.padding = '1rem';
+                        }
+                    });
+                });
+            };
+
+
+            // --- Modal Logic ---
+            const openModal = (arenaData = null) => {
+                arenaForm.reset();
+
+                if (arenaData) {
+                    modalTitle.textContent = `Редактировать: ${arenaData.name}`;
+                    document.getElementById('name').value = arenaData.name;
+                    document.getElementById('address').value = arenaData.address;
+                    document.getElementById('playersCount').value = arenaData.playersCount;
+                    document.getElementById('typeGrass').value = arenaData.typeGrass;
+                    document.getElementById('description').value = arenaData.description || '';
+                    document.getElementById('hasShower').checked = arenaData.душ;
+                    document.getElementById('hasLockerRoom').checked = arenaData.раздевалка;
+                    document.getElementById('hasStands').checked = arenaData.трибуны.есть;
+                    
+                    buildPriceAccordion(arenaData.structuredPrices);
+                } else {
+                    modalTitle.textContent = "Добавить новую арену";
+                    buildPriceAccordion();
+                }
+                
+                arenaModal.style.display = 'block';
+            };
+
+            const closeModal = () => {
+                arenaModal.style.display = 'none';
+                 // Reset scroll position and close all accordions when closing
+                pricesAccordion.querySelectorAll('.accordion-content.active').forEach(c => {
+                    c.classList.remove('active');
+                    c.previousElementSibling.querySelector('i').classList.remove('rotate-180');
+                    c.style.maxHeight = '0';
+                    c.style.padding = '0 1rem';
+                });
+            };
+
+            // Event listeners for Edit Arena Modal
+            document.getElementById('addArenaBtn').addEventListener('click', () => openModal());
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelBtn.addEventListener('click', closeModal);
+
+            ownerArenasTableBody.addEventListener('click', (e) => {
+                const button = e.target.closest('.edit-btn');
+                if (button) {
+                    const id = button.dataset.id;
+                    const arena = mockOwnerArenas.find(a => a.id == id);
+                    openModal(arena);
+                }
+            });
+
+            arenaForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Collect structured price data (similar to Super Admin panel)
+                const submittedPrices = {};
+                pricesAccordion.querySelectorAll('[data-day-content]').forEach(content => {
+                    const day = content.previousElementSibling.getAttribute('data-day');
+                    const hourlyPrices = {};
+                    content.querySelectorAll('input[type="number"]').forEach(input => {
+                        if (input.value && parseFloat(input.value) > 0) {
+                            const time = input.name.match(/\[(.*?)\]\[(.*?)\]/)[2];
+                            hourlyPrices[time] = parseFloat(input.value);
+                        }
+                    });
+                    submittedPrices[day] = hourlyPrices;
+                });
+
+                const formData = {
+                    id: 101, // Assuming edit mode for simplicity
+                    name: document.getElementById('name').value,
+                    address: document.getElementById('address').value,
+                    playersCount: document.getElementById('playersCount').value,
+                    typeGrass: document.getElementById('typeGrass').value,
+                    душ: document.getElementById('hasShower').checked,
+                    раздевалка: document.getElementById('hasLockerRoom').checked,
+                    трибуны: {
+                        есть: document.getElementById('hasStands').checked,
+                        количество_мест: 0 // Simplified for owner panel
+                    },
+                    description: document.getElementById('description').value,
+                    structuredPrices: submittedPrices,
+                };
+
+                console.log('--- ОТПРАВКА ДАННЫХ АРЕНЫ ВЛАДЕЛЬЦЕМ ---');
+                console.log(formData);
+                
+                // Simulate saving and updating one of the mock arenas
+                const arenaToUpdate = mockOwnerArenas.find(a => a.id === 101);
+                if (arenaToUpdate) {
+                    Object.assign(arenaToUpdate, formData);
+                    renderArenasTable(mockOwnerArenas);
+                }
+
+                closeModal();
+                successMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            });
+
+            // --- Calendar Logic ---
+
+            const renderCalendar = (date) => {
+                currentCalendarDate = date;
+                calendarDateDisplay.textContent = formatMonthYear(date);
+                
+                // Reset selection when changing month
+                selectedSlots = [];
+                updateBookingForm();
+
+                // Clear and re-add day headers
+                const dayHeadersHTML = `
+                    <div class="text-center text-xs font-semibold text-gray-500">Пн</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Вт</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Ср</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Чт</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Пт</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Сб</div>
+                    <div class="text-center text-xs font-semibold text-gray-500">Вс</div>
+                `;
+                calendarDaysGrid.innerHTML = dayHeadersHTML;
+
+                const year = date.getFullYear();
+                const month = date.getMonth();
+                
+                const firstDayOfMonth = new Date(year, month, 1);
+                // 0 = Sunday, 1 = Monday. Convert to 0=Monday, 6=Sunday.
+                let startDayOfWeek = firstDayOfMonth.getDay() === 0 ? 6 : firstDayOfMonth.getDay() - 1; 
+                
+                const lastDateOfMonth = new Date(year, month + 1, 0).getDate();
+                const today = new Date();
+                const todayFormatted = today.toDateString();
+
+                // Fill preceding empty slots
+                for (let i = 0; i < startDayOfWeek; i++) {
+                    const emptyDiv = document.createElement('div');
+                    calendarDaysGrid.appendChild(emptyDiv);
+                }
+
+                // Fill days of the month
+                for (let day = 1; day <= lastDateOfMonth; day++) {
+                    const dayDiv = document.createElement('button');
+                    const dayDate = new Date(year, month, day);
+                    // Reset time to start of day for accurate comparison
+                    dayDate.setHours(0, 0, 0, 0); 
+                    const dayFormatted = formatDateForBooking(dayDate);
+                    
+                    dayDiv.textContent = day;
+                    dayDiv.dataset.date = dayFormatted;
+                    dayDiv.className = 'w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+
+                    if (dayDate.toDateString() === selectedDate.toDateString() && dayDate.getMonth() === selectedDate.getMonth()) {
+                        dayDiv.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+                    } else if (dayDate.toDateString() === todayFormatted) {
+                        dayDiv.classList.add('bg-yellow-400', 'text-gray-900', 'hover:bg-yellow-500');
+                    } else {
+                        dayDiv.classList.add('text-gray-700', 'hover:bg-gray-100');
+                    }
+                    
+                    // Disable past dates (if day is today, allow selection)
+                    const todayStart = new Date();
+                    todayStart.setHours(0, 0, 0, 0);
+                    if (dayDate < todayStart) {
+                         dayDiv.disabled = true;
+                         dayDiv.classList.remove('hover:bg-gray-100', 'bg-yellow-400', 'text-gray-900');
+                         dayDiv.classList.add('text-gray-400');
+                    } else {
+                         dayDiv.addEventListener('click', (e) => {
+                            selectedDate = new Date(year, month, day);
+                            selectedDate.setHours(0, 0, 0, 0); // Reset time for selection
+                            selectedSlots = []; // Reset slots when new date is chosen
+                            updateBookingForm();
+                            renderCalendar(currentCalendarDate); 
+                            renderTimeSlots();
+                        });
+                    }
+
+                    calendarDaysGrid.appendChild(dayDiv);
+                }
+            };
+
+            // --- Time Slots Logic ---
+
+            const isSlotBooked = (time) => {
+                const selectedArenaId = parseInt(bookingArenaSelect.value);
+                const dateFormatted = formatDateForBooking(selectedDate);
+                
+                return mockBookings.some(b => 
+                    b.arenaId === selectedArenaId && 
+                    b.date === dateFormatted && 
+                    b.time === time
+                );
+            };
+
+            const renderTimeSlots = () => {
+                const selectedArenaId = parseInt(bookingArenaSelect.value);
+                const dateFormatted = formatDateForBooking(selectedDate);
+                
+                if (isNaN(selectedArenaId)) {
+                    timeSlotsGrid.innerHTML = '<p class="text-center col-span-full text-gray-500 mt-12">Пожалуйста, выберите арену.</p>';
+                    slotsHeader.textContent = 'Выберите арену.';
+                    offlineBookingForm.classList.add('hidden');
+                    return;
+                }
+
+                slotsHeader.textContent = `Слоты для ${mockOwnerArenas.find(a => a.id === selectedArenaId)?.name} на ${formatDisplayDate(selectedDate)}`;
+                timeSlotsGrid.innerHTML = '';
+                
+                // Clear selectedSlots if the date/arena changes
+                const allSlots = Array.from(document.querySelectorAll('#time-slots-grid > div'));
+                allSlots.forEach(slot => slot.classList.remove('slot-selected'));
+                updateBookingForm();
+                
+                const now = new Date();
+                
+                // Generate 24 hourly slots
+                for (let h = 0; h < 24; h++) {
+                    const time = hourToTime(h);
+                    const isBooked = isSlotBooked(time);
+                    
+                    const slotDiv = document.createElement('div');
+                    slotDiv.dataset.time = time;
+                    slotDiv.dataset.hour = h; // Store hour for easy comparison
+                    slotDiv.className = 'p-2 text-center rounded-lg font-semibold text-sm shadow-md transition-all duration-200';
+
+                    if (isBooked) {
+                        const booking = mockBookings.find(b => b.arenaId === selectedArenaId && b.date === dateFormatted && b.time === time);
+                        const bookedType = booking.type === 'offline' ? 'ОФФЛАЙН' : 'ОНЛАЙН';
+                        slotDiv.classList.add('bg-red-500', 'text-white', 'opacity-80', 'cursor-not-allowed', 'relative');
+                        slotDiv.innerHTML = `${time}<span class="block text-xs font-normal">${bookedType}</span>`;
+                        slotDiv.dataset.available = 'false';
+                    } else {
+                         // Check if past hour on the current day
+                        const slotDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), h, 0, 0, 0);
+                        
+                        const isPast = slotDateTime <= now;
+
+                        if (isPast && formatDateForBooking(slotDateTime) === formatDateForBooking(now)) {
+                             slotDiv.classList.add('bg-gray-200', 'text-gray-500', 'cursor-not-allowed');
+                             slotDiv.textContent = `${time} (Прош.)`;
+                             slotDiv.dataset.available = 'false';
+                        } else {
+                            slotDiv.classList.add('bg-green-200', 'text-green-800', 'hover:bg-green-300', 'cursor-pointer');
+                            slotDiv.textContent = time;
+                            slotDiv.dataset.available = 'true';
+                            
+                            slotDiv.addEventListener('click', handleSlotSelection);
+                        }
+                    }
+
+                    // Apply selection visual if already selected
+                    if (selectedSlots.includes(time)) {
+                         slotDiv.classList.add('slot-selected');
+                    }
+
+                    timeSlotsGrid.appendChild(slotDiv);
+                }
+            };
+            
+            // Helper to check if a slot is bookable
+            const isSlotBookable = (timeElement) => {
+                return timeElement.dataset.available === 'true';
+            };
+
+            // Main function for multi-hour selection
+            const handleSlotSelection = (e) => {
+                const clickedSlot = e.currentTarget;
+                const time = clickedSlot.dataset.time;
+                const hour = timeToHour(time);
+                
+                // If clicked slot is already selected, remove it and subsequent slots
+                if (selectedSlots.includes(time)) {
+                    const index = selectedSlots.indexOf(time);
+                    // If we deselect the first slot, clear all. Otherwise, deselect from this point forward.
+                    selectedSlots = selectedSlots.slice(0, index); 
+                } else {
+                    // Check if selection is currently empty
+                    if (selectedSlots.length === 0) {
+                        selectedSlots.push(time);
+                    } else {
+                        const lastSelectedHour = timeToHour(selectedSlots[selectedSlots.length - 1]);
+                        
+                        // Check if the clicked slot is immediately consecutive to the last selected slot
+                        if (hour === lastSelectedHour + 1) {
+                            // Check if the slot is currently booked by an online user
+                            if (isSlotBooked(time)) {
+                                showMessage(`Слот ${time} уже забронирован. Выберите непрерывный блок.`, 'error');
+                                selectedSlots = []; // Reset selection on non-consecutive booked slot
+                            } else {
+                                selectedSlots.push(time);
+                            }
+                        } else if (hour === timeToHour(selectedSlots[0]) - 1) {
+                            // Allows selecting backwards, but let's keep it simple: only forward selection for now
+                            // If you need backwards, the logic here would need to be expanded.
+                             showMessage(`Выберите смежный слот ${hourToTime(lastSelectedHour + 1)} или очистите выбор.`, 'error');
+                             selectedSlots = [];
+                        } else {
+                            // Not consecutive, reset and start a new selection
+                            showMessage(`Выбранный час ${time} не является смежным. Начинаем новую бронь.`, 'warning');
+                            selectedSlots = [time];
+                        }
+                    }
+                }
+                
+                // Re-render visual selection state
+                document.querySelectorAll('#time-slots-grid > div[data-available="true"]').forEach(slot => {
+                    const slotTime = slot.dataset.time;
+                    if (selectedSlots.includes(slotTime)) {
+                        slot.classList.add('slot-selected');
+                    } else {
+                        slot.classList.remove('slot-selected');
+                    }
+                });
+
+                updateBookingForm();
+            };
+
+            const updateBookingForm = () => {
+                const arenaName = mockOwnerArenas.find(a => a.id == bookingArenaSelect.value)?.name;
+                const formElement = document.getElementById('offline-booking-form');
+                const buttonElement = document.getElementById('confirm-offline-booking-btn');
+                
+                formElement.classList.remove('hidden');
+
+                if (selectedSlots.length === 0) {
+                    bookingDetails.textContent = 'Кликните на свободный слот (зеленый), чтобы начать выбор.';
+                    buttonElement.disabled = true;
+                    formElement.classList.add('opacity-50');
+                } else {
+                    const start = selectedSlots[0];
+                    const end = hourToTime(timeToHour(selectedSlots[selectedSlots.length - 1]) + 1);
+                    const duration = selectedSlots.length;
+
+                    bookingDetails.innerHTML = `Вы бронируете оффлайн: <strong>${arenaName}</strong>,<br> 
+                                                ${formatDisplayDate(selectedDate)} c <strong>${start}</strong> до <strong>${end}</strong> (${duration} ч.).`;
+                    
+                    if (duration >= 2) {
+                        buttonElement.disabled = false;
+                        formElement.classList.remove('opacity-50');
+                    } else {
+                        buttonElement.disabled = true;
+                        formElement.classList.add('opacity-50');
+                        // Highlight the requirement
+                        bookingDetails.innerHTML += `<p class="text-red-500 font-bold mt-2">Нужно выбрать минимум 2 часа!</p>`;
+                    }
+                }
+            }
+
+            const showMessage = (text, type) => {
+                bookingMessage.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700', 'bg-yellow-100', 'text-yellow-700');
+                if (type === 'success') {
+                    bookingMessage.classList.add('bg-green-100', 'text-green-700');
+                } else if (type === 'error') {
+                    bookingMessage.classList.add('bg-red-100', 'text-red-700');
+                } else if (type === 'warning') {
+                    bookingMessage.classList.add('bg-yellow-100', 'text-yellow-700');
+                }
+                bookingMessage.textContent = text;
+                setTimeout(() => {
+                    bookingMessage.classList.add('hidden');
+                }, 4000);
+            };
+
+            const addOfflineBooking = () => {
+                if (selectedSlots.length < 2) {
+                     showMessage('Необходимо выбрать минимум 2 часа.', 'error');
+                     return;
+                }
+
+                const arenaId = parseInt(bookingArenaSelect.value);
+                const date = formatDateForBooking(selectedDate);
+                const clientName = clientNameInput.value.trim() || 'Оффлайн Бронь';
+
+                // Add a booking entry for EVERY hour in the selected slot
+                selectedSlots.forEach(time => {
+                    const newBooking = {
+                        arenaId: arenaId,
+                        date: date,
+                        time: time,
+                        type: 'offline',
+                        client: clientName
+                    };
+                    mockBookings.push(newBooking);
+                });
+
+                const start = selectedSlots[0];
+                const end = hourToTime(timeToHour(selectedSlots[selectedSlots.length - 1]) + 1);
+                
+                console.log(`Добавлено новое оффлайн бронирование на ${selectedSlots.length} часа(ов).`);
+                
+                // Show success message
+                showMessage(`Успешно забронировано: ${clientName} с ${start} до ${end}.`, 'success');
+
+                // Re-render slots and reset state
+                selectedSlots = []; 
+                renderTimeSlots();
+                clientNameInput.value = '';
+                updateBookingForm();
+            };
+
+
+            const initBookingsPanel = () => {
+                // Populate Arena Selector
+                bookingArenaSelect.innerHTML = mockOwnerArenas.map(a => 
+                    `<option value="${a.id}">${a.name}</option>`
+                ).join('');
+                
+                // Set selectedDate to today
+                selectedDate = new Date();
+                selectedDate.setHours(0, 0, 0, 0);
+
+                // Render calendar for current month
+                renderCalendar(new Date());
+
+                // Initial slot render
+                renderTimeSlots();
+            };
+
+            // Calendar navigation events
+            prevMonthBtn.addEventListener('click', () => {
+                const newDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() - 1, 1);
+                renderCalendar(newDate);
+            });
+
+            nextMonthBtn.addEventListener('click', () => {
+                const newDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + 1, 1);
+                renderCalendar(newDate);
+            });
+
+            // Arena selection event
+            bookingArenaSelect.addEventListener('change', () => {
+                selectedSlots = [];
+                renderTimeSlots();
+            });
+
+            // Offline booking confirmation
+            confirmOfflineBookingBtn.addEventListener('click', addOfflineBooking);
+
+
+            // Initial rendering
+            renderOwnerDashboardStats();
+            renderArenasTable(mockOwnerArenas);
+            showSection('owner-dashboard');
+        });
+    </script>
+
+
+
+</body></html>
